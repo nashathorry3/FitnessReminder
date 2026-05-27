@@ -1,14 +1,30 @@
-import * as Notifications from 'expo-notifications';
-import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
-});
+const isWeb = Platform.OS === 'web';
+
+// Stub for web platform
+const Notifications: any = isWeb ? {
+  setNotificationHandler: () => {},
+  getPermissionsAsync: async () => ({ status: 'granted' }),
+  requestPermissionsAsync: async () => ({ status: 'granted' }),
+  setNotificationChannelAsync: async () => {},
+  scheduleNotificationAsync: async () => 'web-stub',
+  cancelAllScheduledNotificationsAsync: async () => {},
+  addNotificationReceivedListener: () => ({ remove: () => {} }),
+  addNotificationResponseReceivedListener: () => ({ remove: () => {} }),
+} : require('expo-notifications');
+
+const Device: any = isWeb ? { isDevice: false } : require('expo-device');
+
+if (!isWeb) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+    }),
+  });
+}
 
 class NotificationService {
   async requestPermissions(): Promise<boolean> {

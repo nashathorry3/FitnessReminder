@@ -1,8 +1,31 @@
-import * as Location from 'expo-location';
-import * as TaskManager from 'expo-task-manager';
-import { TASK_NAMES } from '../utils/constants';
+import { Platform } from 'react-native';
 import { calculateDistance } from '../utils/calculations';
 import { GeoLocation } from '../types';
+
+const isWeb = Platform.OS === 'web';
+const Location: any = isWeb ? {
+  requestForegroundPermissionsAsync: async () => ({ status: 'granted' }),
+  requestBackgroundPermissionsAsync: async () => ({ status: 'granted' }),
+  getForegroundPermissionsAsync: async () => ({ status: 'granted' }),
+  getBackgroundPermissionsAsync: async () => ({ status: 'granted' }),
+  getCurrentPositionAsync: async () => ({ coords: { latitude: 24.7136, longitude: 46.6753 } }),
+  watchPositionAsync: async (_opts: any, cb: any) => {
+    cb({ coords: { latitude: 24.7136, longitude: 46.6753 } });
+    return { remove: () => {} };
+  },
+  startLocationUpdatesAsync: async () => {},
+  stopLocationUpdatesAsync: async () => {},
+  hasStartedLocationUpdatesAsync: async () => false,
+  geocodeAsync: async () => [],
+  reverseGeocodeAsync: async () => [{ name: 'موقعي', street: '', city: 'الرياض' }],
+  Accuracy: { High: 4, Highest: 6, Balanced: 3 },
+} : require('expo-location');
+
+const TaskManager: any = isWeb ? {
+  isTaskRegisteredAsync: async () => false,
+} : require('expo-task-manager');
+
+const TASK_NAMES = { BACKGROUND_LOCATION: 'BACKGROUND_LOCATION_TASK' };
 
 class LocationService {
   private watchSubscription: Location.LocationSubscription | null = null;

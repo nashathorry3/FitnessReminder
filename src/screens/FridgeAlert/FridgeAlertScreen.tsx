@@ -8,8 +8,14 @@ import {
   Switch,
   Alert,
   Animated,
+  Platform,
 } from 'react-native';
-import * as Location from 'expo-location';
+const Location: any = Platform.OS === 'web' ? {
+  requestForegroundPermissionsAsync: async () => ({ status: 'granted' }),
+  getCurrentPositionAsync: async () => ({ coords: { latitude: 24.7136, longitude: 46.6753 } }),
+  watchPositionAsync: async (_o: any, cb: any) => { cb({ coords: { latitude: 24.7136, longitude: 46.6753 } }); return { remove: () => {} }; },
+  Accuracy: { High: 4 },
+} : require('expo-location');
 import { Colors } from '../../theme/colors';
 import { Typography } from '../../theme/typography';
 import { useApp } from '../../context/AppContext';
