@@ -3,7 +3,14 @@ import httpx
 import tempfile
 from openai import AsyncOpenAI
 
-_client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Supports both Groq (free) and OpenAI — set GROQ_API_KEY to use Groq
+_groq_key = os.getenv("GROQ_API_KEY")
+if _groq_key:
+    _client = AsyncOpenAI(api_key=_groq_key, base_url="https://api.groq.com/openai/v1")
+    _model = "whisper-large-v3"
+else:
+    _client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    _model = "whisper-1"
 
 
 async def transcribe_audio(audio_url: str, twilio_sid: str, twilio_token: str) -> str:
@@ -22,7 +29,7 @@ async def transcribe_audio(audio_url: str, twilio_sid: str, twilio_token: str) -
     try:
         with open(tmp_path, "rb") as audio_file:
             result = await _client.audio.transcriptions.create(
-                model="whisper-1",
+                model=_model,
                 file=audio_file,
                 language="ar",
                 prompt="بقالة، مبيعات، مشتريات، مصاريف، دين، لحم، خضار، بضاعة، ألف، مئة",
